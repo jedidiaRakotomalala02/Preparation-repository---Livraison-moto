@@ -1,3 +1,8 @@
+-- =====================================================================
+-- Coopérative de livraison à moto (Antananarivo) — MySQL 8
+-- Création : php database/init.php   ou   mysql -u root -p < database/create_tables.sql
+-- (MySQL 8.0.16+ requis pour que les CHECK soient appliqués)
+-- =====================================================================
 CREATE DATABASE IF NOT EXISTS cooperative_moto CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE cooperative_moto;
 
@@ -11,6 +16,7 @@ DROP TABLE IF EXISTS depots;
 DROP TABLE IF EXISTS livreurs;
 DROP TABLE IF EXISTS motos;
 
+-- ---------- Tables de référence ----------
 CREATE TABLE motos (
   id INT AUTO_INCREMENT PRIMARY KEY,
   immatriculation VARCHAR(20) NOT NULL UNIQUE
@@ -31,6 +37,8 @@ CREATE TABLE zones (
   nom VARCHAR(100) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
+-- Distance connue à l'avance pour un couple (dépôt de départ, zone de livraison).
+-- km = distance de la tournée complète (ALLER + RETOUR).
 CREATE TABLE distances (
   depot_id INT NOT NULL,
   zone_id  INT NOT NULL,
@@ -41,7 +49,9 @@ CREATE TABLE distances (
   CHECK (km > 0)
 ) ENGINE=InnoDB;
 
-.
+-- ---------- Tournées ----------
+-- Une tournée = un départ du dépôt vers une zone (ALLER) puis le RETOUR au dépôt.
+-- Une tournée a UNE moto et UN livreur : on ne change donc jamais de moto en cours de tournée.
 CREATE TABLE tournees (
   id INT AUTO_INCREMENT PRIMARY KEY,
   moto_id    INT NOT NULL,
@@ -50,7 +60,7 @@ CREATE TABLE tournees (
   zone_id    INT NOT NULL,
   debut DATETIME NOT NULL,
   fin   DATETIME NOT NULL,
-  recette   DECIMAL(12,2) NOT NULL,  
+  recette   DECIMAL(12,2) NOT NULL,   -- frais de livraison encaissés
   carburant DECIMAL(12,2) NOT NULL,
   FOREIGN KEY (moto_id)    REFERENCES motos(id),
   FOREIGN KEY (livreur_id) REFERENCES livreurs(id),
@@ -65,6 +75,8 @@ CREATE TABLE tournees (
 
 DELIMITER $$
 
+-- Règle : un jour donné, une moto est conduite par un seul livreur et un livreur utilise une seule moto
+-- (changement possible d'un jour à l'autre). Le versement du jour = recettes de la moto ce jour-là.
 CREATE TRIGGER trg_tournees_jour_ins BEFORE INSERT ON tournees FOR EACH ROW
 BEGIN
   IF EXISTS (
@@ -90,6 +102,7 @@ BEGIN
   END IF;
 END$$
 
+-- Règle : deux tournées de la même moto, ou du même livreur, ne se chevauchent pas dans le temps.
 CREATE TRIGGER trg_tournees_chevauchement_ins BEFORE INSERT ON tournees FOR EACH ROW
 BEGIN
   IF EXISTS (
@@ -114,6 +127,8 @@ END$$
 
 DELIMITER ;
 
+-- ---------- Pannes ----------
+-- Période de panne d'une moto (dates incluses). Peut chevaucher deux mois.
 CREATE TABLE pannes (
   id INT AUTO_INCREMENT PRIMARY KEY,
   moto_id INT NOT NULL,
@@ -126,6 +141,7 @@ CREATE TABLE pannes (
 
 DELIMITER $$
 
+-- Règle : deux pannes d'une même moto ne se chevauchent pas (sinon les jours de panne seraient comptés deux fois).
 CREATE TRIGGER trg_pannes_chevauchement_ins BEFORE INSERT ON pannes FOR EACH ROW
 BEGIN
   IF EXISTS (
@@ -149,6 +165,8 @@ END$$
 
 DELIMITER ;
 
+-- ---------- Paramètres du salaire (historisés) ----------
+-- Versement minimum par moto. Modifier = ajouter une ligne avec une nouvelle date d'effet.
 CREATE TABLE versement_minimum (
   id INT AUTO_INCREMENT PRIMARY KEY,
   moto_id INT NOT NULL,
@@ -159,10 +177,13 @@ CREATE TABLE versement_minimum (
   CHECK (montant >= 0)
 ) ENGINE=InnoDB;
 
+-- Pourcentages du salaire (25 % et 8 % au départ). Modifier = ajouter une ligne avec une nouvelle date d'effet :
+-- le taux applicable à un jour J est celui dont la date_effet est la plus récente <= J,
+-- donc les anciens salaires ne changent pas.
 CREATE TABLE parametres_salaire (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  taux_haut DECIMAL(5,2) NOT NULL,   
-  taux_bas  DECIMAL(5,2) NOT NULL,  
+  taux_haut DECIMAL(5,2) NOT NULL,   -- % si versement >= minimum (25)
+  taux_bas  DECIMAL(5,2) NOT NULL,   -- % si versement <  minimum (8)
   date_effet DATE NOT NULL UNIQUE,
   CHECK (taux_haut BETWEEN 0 AND 100),
   CHECK (taux_bas  BETWEEN 0 AND 100)
