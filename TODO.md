@@ -18,10 +18,10 @@
 | Étudiant 1 : nom, prénom | RAKOTOMALALA Jedidia Herimia |
 | Étudiant 1 : numéro étudiant | ETU005127|
 | Étudiant 1 : user Git | jedidiaRakotomalala02 |
-| Étudiant 2 : nom, prénom | |
-| Étudiant 2 : numéro étudiant | |
-| Étudiant 2 : user Git | |
-| SGBD choisi (MySQL ou PostgreSQL) | |
+| Étudiant 2 : nom, prénom | RASOAMANANA Toavinirina Harivel |
+| Étudiant 2 : numéro étudiant | ETU004906 |
+| Étudiant 2 : user Git | Toavina-007 |
+| SGBD choisi (MySQL ou PostgreSQL) | MySQL |
 | Lien du dépôt Git | https://github.com/jedidiaRakotomalala02/Preparation-repository---Livraison-moto.git |
 | Date de dernière mise à jour | |
 
