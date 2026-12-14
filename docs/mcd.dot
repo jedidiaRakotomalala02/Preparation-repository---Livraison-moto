@@ -1,0 +1,39 @@
+graph MCD {
+  graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.5, ranksep=1.0, label="MCD — Coopérative de livraison à moto (Antananarivo)", labelloc=t, fontsize=18];
+  node  [fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10];
+
+  node [shape=plain];
+  MOTO [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>MOTO</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_moto</U></TD></TR><TR><TD ALIGN="LEFT">immatriculation</TD></TR></TABLE>>];
+  LIVREUR [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>LIVREUR</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_livreur</U></TD></TR><TR><TD ALIGN="LEFT">nom</TD></TR></TABLE>>];
+  DEPOT [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>DEPOT</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_depot</U></TD></TR><TR><TD ALIGN="LEFT">nom</TD></TR></TABLE>>];
+  ZONE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>ZONE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_zone</U></TD></TR><TR><TD ALIGN="LEFT">nom</TD></TR></TABLE>>];
+  TOURNEE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>TOURNEE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_tournee</U></TD></TR><TR><TD ALIGN="LEFT">debut (date-heure)</TD></TR><TR><TD ALIGN="LEFT">fin (date-heure)</TD></TR><TR><TD ALIGN="LEFT">recette</TD></TR><TR><TD ALIGN="LEFT">carburant</TD></TR></TABLE>>];
+  PANNE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>PANNE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_panne</U></TD></TR><TR><TD ALIGN="LEFT">date_debut</TD></TR><TR><TD ALIGN="LEFT">date_fin</TD></TR></TABLE>>];
+  VERSEMENT_MINIMUM [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>VERSEMENT_MINIMUM</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_versement</U></TD></TR><TR><TD ALIGN="LEFT">montant</TD></TR><TR><TD ALIGN="LEFT">date_effet</TD></TR></TABLE>>];
+  PARAMETRES_SALAIRE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#eef0fa"><TR><TD BGCOLOR="#222E76"><FONT COLOR="white"><B>PARAMETRES_SALAIRE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_parametre</U></TD></TR><TR><TD ALIGN="LEFT">taux_haut (25 %)</TD></TR><TR><TD ALIGN="LEFT">taux_bas (8 %)</TD></TR><TR><TD ALIGN="LEFT">date_effet</TD></TR></TABLE>>];
+
+  node [shape=ellipse, style=filled, fillcolor="#fff7e0"];
+  EFFECTUER_AVEC [label="EFFECTUER\nAVEC"];
+  CONDUIRE;
+  PARTIR_DE [label="PARTIR\nDE"];
+  ALLER_VERS [label="ALLER\nVERS"];
+  DISTANCE [label="DISTANCE\n(km)"];
+  SUBIR;
+  FIXER_MINIMUM [label="FIXER\nMINIMUM"];
+
+  TOURNEE -- EFFECTUER_AVEC [taillabel="1,1", labeldistance=2.2];
+  EFFECTUER_AVEC -- MOTO    [headlabel="0,n", labeldistance=2.2];
+  TOURNEE -- CONDUIRE       [taillabel="1,1", labeldistance=2.2];
+  CONDUIRE -- LIVREUR       [headlabel="0,n", labeldistance=2.2];
+  TOURNEE -- PARTIR_DE      [taillabel="1,1", labeldistance=2.2];
+  PARTIR_DE -- DEPOT        [headlabel="0,n", labeldistance=2.2];
+  TOURNEE -- ALLER_VERS     [taillabel="1,1", labeldistance=2.2];
+  ALLER_VERS -- ZONE        [headlabel="0,n", labeldistance=2.2];
+  DEPOT -- DISTANCE         [taillabel="0,n", labeldistance=2.2];
+  DISTANCE -- ZONE          [headlabel="0,n", labeldistance=2.2];
+  PANNE -- SUBIR            [taillabel="1,1", labeldistance=2.2];
+  SUBIR -- MOTO             [headlabel="0,n", labeldistance=2.2];
+  VERSEMENT_MINIMUM -- FIXER_MINIMUM [taillabel="1,1", labeldistance=2.2];
+  FIXER_MINIMUM -- MOTO     [headlabel="0,n", labeldistance=2.2];
+}
